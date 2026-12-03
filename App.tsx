@@ -14,6 +14,7 @@ import { BottomMenu, TabKey } from './src/components/BottomMenu';
 import { TopMenu } from './src/components/TopMenu';
 import { ExcuseItem, GenerateScreen } from './src/screens/GenerateScreen';
 import { SavedScreen } from './src/screens/SavedScreen';
+import { SubmitScreen } from './src/screens/SubmitScreen';
 import { COLORS, FONTS } from './src/theme/theme';
 
 function MainApp() {
@@ -61,6 +62,10 @@ function MainApp() {
           onExcuseDeleted={handleExcuseDeleted}
         />
       );
+    }
+
+    if (activeTab === 'submit') {
+      return <SubmitScreen />;
     }
 
     return (

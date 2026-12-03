@@ -61,6 +61,36 @@ export interface SavedExcusesScreenDto {
   items: SavedExcuseItemDto[];
 }
 
+export interface SubmitExcuseCommand {
+  recipientId: number;
+  absurdityLevelId: number;
+  part1Content: string;
+  part2Content: string;
+  part3Content: string;
+  part4Content: string;
+}
+
+export interface UpdatePendingSubmissionRequest {
+  part1Content: string;
+  part2Content: string;
+  part3Content: string;
+  part4Content: string;
+}
+
+export interface MySubmissionDto {
+  id: number;
+  recipientId: number;
+  absurdityLevelId: number;
+  part1Content: string;
+  part2Content: string;
+  part3Content: string;
+  part4Content: string;
+  status: string;
+  rejectionReason: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
 function normalizeRecipient(raw: any, index: number): RecipientDto {
   return {
     id: Number(raw?.id ?? raw?.Id ?? index + 1),
@@ -102,6 +132,24 @@ function normalizeSavedExcuseItem(raw: any): SavedExcuseItemDto {
       raw?.fullExcuseText ?? raw?.FullExcuseText ?? '',
     ),
     createdAt: String(raw?.createdAt ?? raw?.CreatedAt ?? ''),
+  };
+}
+
+function normalizeSubmission(raw: any): MySubmissionDto {
+  return {
+    id: Number(raw?.id ?? raw?.Id ?? 0),
+    recipientId: Number(raw?.recipientId ?? raw?.RecipientId ?? 0),
+    absurdityLevelId: Number(
+      raw?.absurdityLevelId ?? raw?.AbsurdityLevelId ?? 0,
+    ),
+    part1Content: String(raw?.part1Content ?? raw?.Part1Content ?? ''),
+    part2Content: String(raw?.part2Content ?? raw?.Part2Content ?? ''),
+    part3Content: String(raw?.part3Content ?? raw?.Part3Content ?? ''),
+    part4Content: String(raw?.part4Content ?? raw?.Part4Content ?? ''),
+    status: String(raw?.status ?? raw?.Status ?? 'Pending'),
+    rejectionReason: raw?.rejectionReason ?? raw?.RejectionReason ?? null,
+    createdAt: String(raw?.createdAt ?? raw?.CreatedAt ?? ''),
+    reviewedAt: raw?.reviewedAt ?? raw?.ReviewedAt ?? null,
   };
 }
 
@@ -194,6 +242,38 @@ export async function getSavedExcuses(
 
 export function deleteSavedExcuse(id: number): Promise<void> {
   return apiRequest<void>(`/api/saved/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function submitExcuse(
+  command: SubmitExcuseCommand,
+): Promise<number> {
+  const res = await apiRequest<{ id?: number; Id?: number }>('/api/submit', {
+    method: 'POST',
+    body: JSON.stringify(command),
+  });
+  return Number(res?.id ?? res?.Id ?? 0);
+}
+
+export async function getMySubmissions(): Promise<MySubmissionDto[]> {
+  const raw = await apiRequest<any>('/api/submit');
+  const list = Array.isArray(raw) ? raw : raw?.items ?? raw?.Items ?? [];
+  return Array.isArray(list) ? list.map(normalizeSubmission) : [];
+}
+
+export function updatePendingSubmission(
+  id: number,
+  body: UpdatePendingSubmissionRequest,
+): Promise<void> {
+  return apiRequest<void>(`/api/submit/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });
+}
+
+export function deletePendingSubmission(id: number): Promise<void> {
+  return apiRequest<void>(`/api/submit/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
 }
