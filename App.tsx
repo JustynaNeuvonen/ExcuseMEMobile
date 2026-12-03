@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   StatusBar,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
 import { BottomMenu, TabKey } from './src/components/BottomMenu';
 import { TopMenu } from './src/components/TopMenu';
 import { ExcuseItem, GenerateScreen } from './src/screens/GenerateScreen';
+import { InfoScreen } from './src/screens/InfoScreen';
 import { SavedScreen } from './src/screens/SavedScreen';
 import { StatsScreen } from './src/screens/StatsScreen';
 import { SubmitScreen } from './src/screens/SubmitScreen';
@@ -21,12 +21,13 @@ import { COLORS, FONTS } from './src/theme/theme';
 function MainApp() {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabKey>('generate');
+  const [isInfoOpen, setIsInfoOpen] = useState<boolean>(false);
   const [savedExcuses, setSavedExcuses] = useState<ExcuseItem[]>([]);
   const [savedRefreshKey, setSavedRefreshKey] = useState<number>(0);
   const [statsRefreshKey, setStatsRefreshKey] = useState<number>(0);
 
   const handleInfoPress = () => {
-    Alert.alert('Informacje', 'ExcuseMe — informacja o aplikacji.');
+    setIsInfoOpen((prev) => !prev);
   };
 
   const handleSaveExcuse = (excuse: ExcuseItem) => {
@@ -43,6 +44,7 @@ function MainApp() {
   };
 
   const handleSelectTab = (tab: TabKey) => {
+    setIsInfoOpen(false);
     setActiveTab(tab);
     if (tab === 'saved') {
       setSavedRefreshKey((prev) => prev + 1);
@@ -52,6 +54,10 @@ function MainApp() {
   };
 
   const renderContent = () => {
+    if (isInfoOpen) {
+      return <InfoScreen onBack={() => setIsInfoOpen(false)} />;
+    }
+
     if (activeTab === 'generate') {
       return (
         <GenerateScreen
@@ -131,12 +137,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: FONTS.bold,
-    fontSize: COLORS.sizeTitle,
+    fontSize: 24,
     color: COLORS.text,
   },
   body: {
     fontFamily: FONTS.regular,
-    fontSize: COLORS.sizeBody,
+    fontSize: 16,
     color: COLORS.mutedText,
   },
 });
