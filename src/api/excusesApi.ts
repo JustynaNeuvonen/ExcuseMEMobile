@@ -277,3 +277,72 @@ export function deletePendingSubmission(id: number): Promise<void> {
     method: 'DELETE',
   });
 }
+export interface StatBreakdownItemDto {
+  id: number;
+  label: string;
+  count: number;
+  percentage: number;
+}
+
+export interface UserStatsDto {
+  totalGenerated: number;
+  savedCount: number;
+  currentStreak: number;
+  longestStreak: number;
+  lastActiveDate: string | null;
+  favoriteRecipient: string | null;
+  favoriteAbsurdityLevel: string | null;
+  absurdityScorePercent: number;
+  approvedSubmissionsCount: number;
+  pendingSubmissionsCount: number;
+  approvalRatePercent: number;
+  recipientBreakdown: StatBreakdownItemDto[];
+  absurdityBreakdown: StatBreakdownItemDto[];
+}
+
+function normalizeBreakdownItem(raw: any, index: number): StatBreakdownItemDto {
+  return {
+    id: Number(raw?.id ?? raw?.Id ?? index + 1),
+    label: String(raw?.label ?? raw?.Label ?? ''),
+    count: Number(raw?.count ?? raw?.Count ?? 0),
+    percentage: Number(raw?.percentage ?? raw?.Percentage ?? 0),
+  };
+}
+
+export async function getUserStats(): Promise<UserStatsDto> {
+  const raw = await apiRequest<any>('/api/stats');
+  const rawRecipients =
+    raw?.recipientBreakdown ?? raw?.RecipientBreakdown ?? [];
+  const rawAbsurdity =
+    raw?.absurdityBreakdown ?? raw?.AbsurdityBreakdown ?? [];
+
+  return {
+    totalGenerated: Number(raw?.totalGenerated ?? raw?.TotalGenerated ?? 0),
+    savedCount: Number(raw?.savedCount ?? raw?.SavedCount ?? 0),
+    currentStreak: Number(raw?.currentStreak ?? raw?.CurrentStreak ?? 0),
+    longestStreak: Number(raw?.longestStreak ?? raw?.LongestStreak ?? 0),
+    lastActiveDate: raw?.lastActiveDate ?? raw?.LastActiveDate ?? null,
+    favoriteRecipient:
+      raw?.favoriteRecipient ?? raw?.FavoriteRecipient ?? null,
+    favoriteAbsurdityLevel:
+      raw?.favoriteAbsurdityLevel ?? raw?.FavoriteAbsurdityLevel ?? null,
+    absurdityScorePercent: Number(
+      raw?.absurdityScorePercent ?? raw?.AbsurdityScorePercent ?? 0,
+    ),
+    approvedSubmissionsCount: Number(
+      raw?.approvedSubmissionsCount ?? raw?.ApprovedSubmissionsCount ?? 0,
+    ),
+    pendingSubmissionsCount: Number(
+      raw?.pendingSubmissionsCount ?? raw?.PendingSubmissionsCount ?? 0,
+    ),
+    approvalRatePercent: Number(
+      raw?.approvalRatePercent ?? raw?.ApprovalRatePercent ?? 0,
+    ),
+    recipientBreakdown: Array.isArray(rawRecipients)
+      ? rawRecipients.map(normalizeBreakdownItem)
+      : [],
+    absurdityBreakdown: Array.isArray(rawAbsurdity)
+      ? rawAbsurdity.map(normalizeBreakdownItem)
+      : [],
+  };
+}

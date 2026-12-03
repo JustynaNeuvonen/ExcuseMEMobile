@@ -14,6 +14,7 @@ import { BottomMenu, TabKey } from './src/components/BottomMenu';
 import { TopMenu } from './src/components/TopMenu';
 import { ExcuseItem, GenerateScreen } from './src/screens/GenerateScreen';
 import { SavedScreen } from './src/screens/SavedScreen';
+import { StatsScreen } from './src/screens/StatsScreen';
 import { SubmitScreen } from './src/screens/SubmitScreen';
 import { COLORS, FONTS } from './src/theme/theme';
 
@@ -22,6 +23,7 @@ function MainApp() {
   const [activeTab, setActiveTab] = useState<TabKey>('generate');
   const [savedExcuses, setSavedExcuses] = useState<ExcuseItem[]>([]);
   const [savedRefreshKey, setSavedRefreshKey] = useState<number>(0);
+  const [statsRefreshKey, setStatsRefreshKey] = useState<number>(0);
 
   const handleInfoPress = () => {
     Alert.alert('Informacje', 'ExcuseMe — informacja o aplikacji.');
@@ -32,16 +34,20 @@ function MainApp() {
       prev.some((item) => item.id === excuse.id) ? prev : [excuse, ...prev],
     );
     setSavedRefreshKey((prev) => prev + 1);
+    setStatsRefreshKey((prev) => prev + 1);
   };
 
   const handleExcuseDeleted = (id: number) => {
     setSavedExcuses((prev) => prev.filter((item) => item.id !== id));
+    setStatsRefreshKey((prev) => prev + 1);
   };
 
   const handleSelectTab = (tab: TabKey) => {
     setActiveTab(tab);
     if (tab === 'saved') {
       setSavedRefreshKey((prev) => prev + 1);
+    } else if (tab === 'stats') {
+      setStatsRefreshKey((prev) => prev + 1);
     }
   };
 
@@ -66,6 +72,10 @@ function MainApp() {
 
     if (activeTab === 'submit') {
       return <SubmitScreen />;
+    }
+
+    if (activeTab === 'stats') {
+      return <StatsScreen refreshKey={statsRefreshKey} />;
     }
 
     return (
