@@ -12,14 +12,63 @@ import {
 } from 'react-native-safe-area-context';
 import { BottomMenu, TabKey } from './src/components/BottomMenu';
 import { TopMenu } from './src/components/TopMenu';
+import { ExcuseItem, GenerateScreen } from './src/screens/GenerateScreen';
+import { SavedScreen } from './src/screens/SavedScreen';
 import { COLORS, FONTS } from './src/theme/theme';
 
 function MainApp() {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabKey>('generate');
+  const [savedExcuses, setSavedExcuses] = useState<ExcuseItem[]>([]);
+  const [savedRefreshKey, setSavedRefreshKey] = useState<number>(0);
 
   const handleInfoPress = () => {
     Alert.alert('Informacje', 'ExcuseMe — informacja o aplikacji.');
+  };
+
+  const handleSaveExcuse = (excuse: ExcuseItem) => {
+    setSavedExcuses((prev) =>
+      prev.some((item) => item.id === excuse.id) ? prev : [excuse, ...prev],
+    );
+    setSavedRefreshKey((prev) => prev + 1);
+  };
+
+  const handleExcuseDeleted = (id: number) => {
+    setSavedExcuses((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleSelectTab = (tab: TabKey) => {
+    setActiveTab(tab);
+    if (tab === 'saved') {
+      setSavedRefreshKey((prev) => prev + 1);
+    }
+  };
+
+  const renderContent = () => {
+    if (activeTab === 'generate') {
+      return (
+        <GenerateScreen
+          savedExcuses={savedExcuses}
+          onSaveExcuse={handleSaveExcuse}
+        />
+      );
+    }
+
+    if (activeTab === 'saved') {
+      return (
+        <SavedScreen
+          refreshKey={savedRefreshKey}
+          onExcuseDeleted={handleExcuseDeleted}
+        />
+      );
+    }
+
+    return (
+      <View style={styles.placeholder}>
+        <Text style={styles.title}>{activeTab.toUpperCase()}</Text>
+        <Text style={styles.body}>Saved count: {savedExcuses.length}</Text>
+      </View>
+    );
   };
 
   return (
@@ -31,14 +80,11 @@ function MainApp() {
 
       <TopMenu onInfoPress={handleInfoPress} topInset={insets.top} />
 
-      <View style={styles.content}>
-        <Text style={styles.title}>{activeTab.toUpperCase()}</Text>
-        <Text style={styles.body}>Tu pojawi się ekran: {activeTab}</Text>
-      </View>
+      <View style={styles.content}>{renderContent()}</View>
 
       <BottomMenu
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         bottomInset={insets.bottom}
       />
     </View>
@@ -60,6 +106,9 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  placeholder: {
+    flex: 1,
     padding: 20,
     justifyContent: 'center',
     alignItems: 'center',
@@ -67,12 +116,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: FONTS.bold,
-    fontSize: FONTS.sizeTitle,
+    fontSize: COLORS.sizeTitle,
     color: COLORS.text,
   },
   body: {
     fontFamily: FONTS.regular,
-    fontSize: FONTS.sizeBody,
+    fontSize: COLORS.sizeBody,
     color: COLORS.mutedText,
   },
 });
